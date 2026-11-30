@@ -1,0 +1,30 @@
+{
+  "name": "train-booking-demo",
+  "version": "1.0.0",
+  "description": "A tiny train ticket booking app used to practise CI/CD with GitHub Actions, Cypress and Render.",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "lint": "eslint .",
+    "test:unit": "node --test test/unit/",
+    "cy:run": "cypress run",
+    "cy:open": "cypress open",
+    "test:postman": "newman run postman/train-booking.postman_collection.json -e postman/local.postman_environment.json",
+    "smoke": "node scripts/smoke.mjs"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.39.5",
+    "cypress": "^16.4.0",
+    "eslint": "^9.39.5",
+    "globals": "^17.14.0",
+    "newman": "^6.2.3",
+    "wait-on": "^9.5.1"
+  },
+  "dependencies": {
+    "express": "^4.22.3"
+  }
+}

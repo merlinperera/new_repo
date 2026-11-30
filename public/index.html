@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Train Booking Demo</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <header>
+      <h1>🚆 Train Booking Demo</h1>
+      <p>A practice app for learning CI/CD. Data resets when the server restarts.</p>
+    </header>
+
+    <main>
+      <section aria-labelledby="search-title">
+        <h2 id="search-title">Find a trip</h2>
+        <form id="search-form">
+          <label for="from-filter">From</label>
+          <input id="from-filter" data-cy="from-filter" placeholder="e.g. Amsterdam" />
+          <button type="submit" data-cy="search-button">Search</button>
+        </form>
+        <table>
+          <thead>
+            <tr><th>Trip</th><th>Route</th><th>Departs</th><th>Price</th><th></th></tr>
+          </thead>
+          <tbody id="trip-list"></tbody>
+        </table>
+      </section>
+
+      <section id="booking-panel" hidden aria-labelledby="booking-title">
+        <h2 id="booking-title">Book <span id="selected-trip"></span></h2>
+        <form id="booking-form">
+          <label for="passenger-name">Passenger name</label>
+          <input id="passenger-name" data-cy="passenger-name" />
+          <label for="passenger-count">Passengers (1–9, 4 or more get 10% off)</label>
+          <input id="passenger-count" data-cy="passenger-count" type="number" min="1" max="9" value="1" />
+          <button type="submit" data-cy="confirm-booking">Confirm booking</button>
+        </form>
+        <p id="error-message" class="error" data-cy="error-message" hidden></p>
+        <p id="booking-confirmation" class="success" data-cy="booking-confirmation" hidden></p>
+      </section>
+    </main>
+
+    <script src="app.js"></script>
+  </body>
+</html>

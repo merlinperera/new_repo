@@ -1,0 +1,238 @@
+{
+  "info": {
+    "name": "Train Booking API",
+    "description": "Postman tests for the train booking demo app. Run in Postman or with Newman: npm run test:postman",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Health check",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('status code is 200', function () {",
+              "  pm.response.to.have.status(200);",
+              "});",
+              "pm.test('body says status ok', function () {",
+              "  pm.expect(pm.response.json()).to.eql({ status: 'ok' });",
+              "});",
+              "pm.test('responds within 1000 ms', function () {",
+              "  pm.expect(pm.response.responseTime).to.be.below(1000);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/health",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "health"
+          ]
+        }
+      }
+    },
+    {
+      "name": "List trips from Amsterdam",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('status code is 200', function () {",
+              "  pm.response.to.have.status(200);",
+              "});",
+              "pm.test('every trip departs from Amsterdam', function () {",
+              "  const trips = pm.response.json();",
+              "  pm.expect(trips.length).to.be.above(0);",
+              "  trips.forEach(function (trip) {",
+              "    pm.expect(trip.from).to.eql('Amsterdam');",
+              "    pm.expect(trip.unitPrice).to.be.a('number');",
+              "  });",
+              "});",
+              "pm.test('responds within 1000 ms', function () {",
+              "  pm.expect(pm.response.responseTime).to.be.below(1000);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/trips?from=Amsterdam",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "trips"
+          ],
+          "query": [
+            {
+              "key": "from",
+              "value": "Amsterdam"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "Create booking (4 passengers)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('status code is 201 Created', function () {",
+              "  pm.response.to.have.status(201);",
+              "});",
+              "const booking = pm.response.json();",
+              "pm.test('group discount applied: 4 x 9.50 - 10% = 34.20', function () {",
+              "  pm.expect(booking.totalPrice).to.eql(34.2);",
+              "  pm.expect(booking.status).to.eql('CONFIRMED');",
+              "});",
+              "// Save the id so the next request can use it as {{bookingId}}",
+              "pm.collectionVariables.set('bookingId', booking.id);",
+              "pm.test('responds within 1000 ms', function () {",
+              "  pm.expect(pm.response.responseTime).to.be.below(1000);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/bookings",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "bookings"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"tripId\": \"T100\",\n  \"passengerName\": \"Merlin\",\n  \"passengers\": 4\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Get the booking just created",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('status code is 200', function () {",
+              "  pm.response.to.have.status(200);",
+              "});",
+              "pm.test('returns the booking we created', function () {",
+              "  const booking = pm.response.json();",
+              "  pm.expect(booking.id).to.eql(pm.collectionVariables.get('bookingId'));",
+              "  pm.expect(booking.passengerName).to.eql('Merlin');",
+              "});",
+              "pm.test('responds within 1000 ms', function () {",
+              "  pm.expect(pm.response.responseTime).to.be.below(1000);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/bookings/{{bookingId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "bookings",
+            "{{bookingId}}"
+          ]
+        }
+      }
+    },
+    {
+      "name": "Create booking with 0 passengers is rejected",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('status code is 400 Bad Request', function () {",
+              "  pm.response.to.have.status(400);",
+              "});",
+              "pm.test('error message explains the problem', function () {",
+              "  pm.expect(pm.response.json().error).to.include('passengers');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/bookings",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "bookings"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"tripId\": \"T100\",\n  \"passengerName\": \"Merlin\",\n  \"passengers\": 0\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "bookingId",
+      "value": ""
+    }
+  ]
+}
